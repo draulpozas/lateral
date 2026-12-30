@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El idioma de este archivo: con él se escriben los meses y los días. -->
+    <string name="language">es</string>
+
+    <!-- General -->
+    <string name="yes">Sí</string>
+    <string name="no">No</string>
+    <string name="done">Listo</string>
+    <string name="finished">Hecho</string>
+    <string name="close">Cerrar</string>
+    <string name="open">Abrir</string>
+    <string name="save">Guardar</string>
+    <string name="undo">Deshacer</string>
+    <string name="show">Mostrar</string>
+    <string name="more_options">Más opciones</string>
+    <string name="apps">Apps</string>
+    <string name="all_apps">Todas las apps</string>
+    <string name="search_app">Buscar app</string>
+    <string name="no_app_found">No hay ninguna app con ese nombre.</string>
+    <string name="has_notices">Con avisos</string>
+
+    <!-- Dock -->
+    <string name="folder_named">Carpeta %1$s</string>
+    <string name="always_last">Siempre abajo</string>
+    <string name="remove_from_dock">Quitar %1$s del dock</string>
+    <string name="arrange_dock">Ordenar el dock</string>
+    <string name="arrange_dock_help">Arrastra cada pieza arriba o abajo. Toca una carpeta para cambiarla, o una app para darle otro color. La lista de apps siempre va abajo.</string>
+    <string name="dock_right">Dock a la derecha</string>
+    <string name="dock_left">Dock a la izquierda</string>
+    <string name="off_dock">Fuera del dock</string>
+    <string name="add_named">Añadir %1$s</string>
+    <string name="add_app">Añadir app</string>
+    <string name="add_apps">Añadir apps</string>
+    <string name="apps_per_row">Apps por fila</string>
+    <string name="per_row">%1$d por fila</string>
+    <string name="as_list">En lista</string>
+    <string name="hidden_apps">Apps ocultas</string>
+    <string name="folder_empty">Esta carpeta está vacía.</string>
+
+    <!-- Folders -->
+    <string name="folder">Carpeta</string>
+    <string name="new_folder">Nueva carpeta</string>
+    <string name="edit_folder">Cambiar carpeta</string>
+    <string name="create_folder">Crear carpeta</string>
+    <string name="name">Nombre</string>
+    <string name="folder_social">Social</string>
+    <string name="folder_media">Multimedia</string>
+    <string name="folder_work">Trabajo</string>
+    <string name="folder_shopping">Compras</string>
+
+    <!-- App menu -->
+    <string name="add_to_home">Añadir al inicio</string>
+    <string name="add_to_dock">Añadir al dock</string>
+    <string name="remove_from_folder">Quitar de %1$s</string>
+    <string name="edit_this_folder">Cambiar la carpeta</string>
+    <string name="unhide">Volver a mostrar en la lista</string>
+    <string name="hide">Ocultar de la lista de apps</string>
+    <string name="app_info">Información de la app</string>
+    <string name="uninstall">Desinstalar</string>
+
+    <!-- Hidden apps -->
+    <string name="none_hidden">No hay ninguna. Las que ocultes dejarán de salir en la lista de apps, pero seguirán en el dock, las carpetas y el inicio.</string>
+    <string name="choose_hidden">Elegir cuáles ocultar</string>
+
+    <!-- Home -->
+    <string name="home_empty">El inicio está vacío. Mantén pulsado aquí para añadir cosas.</string>
+    <string name="add">Añadir</string>
+    <string name="home_hint">¿Usar Lateral como pantalla de inicio?</string>
+    <string name="use">Usar</string>
+    <string name="not_now">Ahora no</string>
+    <string name="search_web">Buscar en internet</string>
+    <string name="close_search">Cerrar el buscador</string>
+    <string name="scan_qr">Leer un código QR</string>
+    <string name="remove_named">Quitar %1$s</string>
+    <string name="add_to_row">Añadir app a la fila</string>
+    <string name="remove_from_home">Quitar del inicio</string>
+    <string name="with_margins">Con márgenes</string>
+    <string name="full_width">Ancho completo</string>
+    <string name="shorter">Más bajo</string>
+    <string name="taller">Más alto</string>
+    <string name="height">Alto</string>
+    <string name="widget_gone">Este widget ya no está disponible</string>
+
+    <!-- Adding to home -->
+    <string name="an_app">Una app</string>
+    <string name="todays_agenda">Agenda de hoy</string>
+    <string name="agenda_about">Los eventos de tu calendario</string>
+    <string name="weather">Tiempo</string>
+    <string name="weather_about">Temperatura y lo próximo que cambia</string>
+    <string name="calendar">Calendario</string>
+    <string name="calendar_about">El mes o la semana, con tus eventos</string>
+    <string name="audio">Audio</string>
+    <string name="audio_about">Lo que suena en cualquier app, con sus botones</string>
+    <string name="another_apps_widget">Un widget de otra app</string>
+    <string name="widgets">Widgets</string>
+    <string name="search_widget">Buscar widget</string>
+    <string name="no_widget_found">No hay ningún widget con ese nombre.</string>
+
+    <!-- Calendar and agenda -->
+    <string name="tap_for_events">Toca para ver aquí tus eventos</string>
+    <string name="no_events">Sin eventos</string>
+    <string name="nothing_left">Nada más por hoy</string>
+    <string name="today">Hoy</string>
+    <string name="and_more">y %1$d más</string>
+    <string name="back_to_today">Volver a hoy</string>
+    <string name="see_month">Ver el mes</string>
+    <string name="see_week">Ver la semana</string>
+    <string name="previous_week">Semana anterior</string>
+    <string name="previous_month">Mes anterior</string>
+    <string name="next_week">Semana siguiente</string>
+    <string name="next_month">Mes siguiente</string>
+    <string name="see_day">Ver el día</string>
+    <string name="has_events">Con eventos</string>
+    <string name="long_date">%1$s %2$d de %3$s</string>
+    <string name="choose_calendars">Elegir calendarios</string>
+    <string name="see_events">Ver aquí tus eventos</string>
+    <string name="asks_calendar">Pide acceso a tu calendario</string>
+    <string name="add_event">Añadir evento</string>
+    <string name="open_calendar">Abrir el calendario</string>
+    <string name="all_day">Todo el día</string>
+    <string name="days_in_month">Del %1$d al %2$d de %3$s</string>
+    <string name="days_across">Del %1$d de %2$s al %3$d de %4$s</string>
+    <string name="starts_at">Empieza: %1$s</string>
+    <string name="ends_at">Acaba: %1$s</string>
+    <string name="calendars">Calendarios</string>
+    <string name="see_calendars">Ver aquí tus calendarios</string>
+    <string name="calendars_help">Los marcados salen en la agenda y en el calendario.</string>
+    <string name="no_calendars">No hay ningún calendario en el móvil.</string>
+    <string name="calendars_hidden">Los que tengas ocultos en tu app de calendario no salen en esta lista.</string>
+    <string name="unnamed">Sin nombre</string>
+    <string name="untitled">Sin título</string>
+    <string name="no_calendar_app">No hay ninguna app de calendario</string>
+
+    <!-- Weather -->
+    <string name="weather_settings">Ajustes del tiempo</string>
+    <string name="tap_for_weather">Toca para configurar el tiempo</string>
+    <string name="weather_failed">Sin datos del tiempo. Toca para reintentar</string>
+    <string name="weather_loading">Consultando el tiempo…</string>
+    <string name="sky_clear">Despejado</string>
+    <string name="sky_partly">Nubes y claros</string>
+    <string name="sky_fog">Niebla</string>
+    <string name="sky_cloudy">Nublado</string>
+    <string name="rain">Lluvia</string>
+    <string name="snow">Nieve</string>
+    <string name="storm">Tormenta</string>
+    <string name="from_hour">%1$s desde las %2$d h</string>
+    <string name="from_one">%1$s desde la %2$d h</string>
+    <string name="until_hour">%1$s hasta las %2$d h</string>
+    <string name="until_one">%1$s hasta la %2$d h</string>
+    <string name="all_afternoon">%1$s toda la tarde</string>
+    <string name="for_hours">%1$s durante horas</string>
+    <string name="place">Lugar</string>
+    <string name="finding_you">Buscando tu ubicación…</string>
+    <string name="city_from_location">%1$s, según tu ubicación</string>
+    <string name="location_failed">No se ha encontrado tu ubicación. ¿Está activada en el móvil?</string>
+    <string name="not_chosen">Sin elegir</string>
+    <string name="update_location">Actualizar ubicación</string>
+    <string name="use_location">Usar mi ubicación</string>
+    <string name="choose_city">Elegir la ciudad a mano</string>
+    <string name="weather_app">App que se abre al tocarlo</string>
+    <string name="your_city">Tu ciudad</string>
+    <string name="search_city">Buscar ciudad</string>
+    <string name="city_now">Ahora: %1$s</string>
+    <string name="no_city_found">No aparece ninguna ciudad con ese nombre.</string>
+    <string name="city_search_failed">No se ha podido buscar. Comprueba la conexión.</string>
+    <string name="weather_credit">Datos del tiempo de Open-Meteo.com (CC BY 4.0)</string>
+    <string name="your_location">Tu ubicación</string>
+    <string name="turn_on_location">Activa la ubicación del móvil</string>
+
+    <!-- Audio -->
+    <string name="audio_settings">Ajustes del audio</string>
+    <string name="tap_for_audio">Toca para ver aquí lo que suena</string>
+    <string name="nothing_playing">No suena nada</string>
+    <string name="asks_notices">Pide acceso a las notificaciones</string>
+    <string name="tap_to_choose_apps">Toca para elegir tus apps</string>
+    <string name="open_named">Abrir %1$s</string>
+    <string name="tap_to_open_app">Toca para abrir una app</string>
+    <string name="previous">Anterior</string>
+    <string name="pause">Pausar</string>
+    <string name="play">Reproducir</string>
+    <string name="next">Siguiente</string>
+    <string name="audio_apps">Apps para abrir cuando no suena nada</string>
+    <string name="audio_one">Si eliges solo una, se abre directamente.</string>
+    <string name="which_app">¿Qué abrimos?</string>
+
+    <!-- Look -->
+    <string name="look">Aspecto</string>
+    <string name="dark_mode">Modo oscuro</string>
+    <string name="like_phone">Como el móvil</string>
+    <string name="dark_help">Oscurece el tiempo, el calendario y los iconos sin color propio.</string>
+    <string name="icons">Iconos</string>
+    <string name="icons_uniform">Homogéneos</string>
+    <string name="icons_original">Originales</string>
+    <string name="notice_dots">Puntos de aviso</string>
+    <string name="dots_help">Un punto en las apps con notificaciones. Lateral solo mira de qué app son, no lo que dicen.</string>
+    <string name="background">Color de fondo</string>
+    <string name="background_help">Las tarjetas oscuras toman un tono a juego.</string>
+    <string name="layout_copy">Copia del diseño</string>
+    <string name="layout_copy_help">Guarda en un archivo el dock, las carpetas, el inicio y los colores. Al recuperarlo, sustituye a lo que haya.</string>
+    <string name="save_copy">Guardar copia</string>
+    <string name="restore_copy">Recuperar</string>
+    <string name="restored">Diseño recuperado.</string>
+    <string name="copy_saved">Copia guardada</string>
+    <string name="copy_failed">No se ha podido guardar la copia</string>
+    <string name="not_a_copy">Ese archivo no es una copia de Lateral</string>
+    <string name="apps_color">Color de Apps</string>
+    <string name="app_color">Color de la app</string>
+    <string name="original_color">Color original</string>
+    <string name="custom_color">Color a medida</string>
+    <string name="custom">A medida</string>
+    <string name="hue">Tono</string>
+    <string name="intensity">Intensidad</string>
+    <string name="lightness">Claridad</string>
+
+    <!-- Colors -->
+    <string name="yellow">Amarillo</string>
+    <string name="orange">Naranja</string>
+    <string name="mint">Menta</string>
+    <string name="pink">Rosa</string>
+    <string name="lilac">Lila</string>
+    <string name="cream">Crema</string>
+    <string name="sky">Cielo</string>
+    <string name="green">Verde</string>
+    <string name="lime">Lima</string>
+    <string name="peach">Melocotón</string>
+    <string name="coral">Coral</string>
+    <string name="magenta">Magenta</string>
+    <string name="violet">Violeta</string>
+    <string name="turquoise">Turquesa</string>
+    <string name="sand">Arena</string>
+    <string name="gray">Gris</string>
+    <string name="black">Negro</string>
+    <string name="graphite">Grafito</string>
+    <string name="navy">Marino</string>
+    <string name="petrol">Petróleo</string>
+    <string name="forest">Bosque</string>
+    <string name="wine">Vino</string>
+    <string name="plum">Ciruela</string>
+    <string name="brown">Marrón</string>
+    <string name="red">Rojo</string>
+    <string name="original">Original</string>
+    <string name="slate">Pizarra</string>
+    <string name="blue">Azul</string>
+    <string name="olive">Oliva</string>
+
+    <!-- Messages -->
+    <string name="cannot_open">No se ha podido abrir %1$s</string>
+    <string name="cannot_open_shortcut">No se ha podido abrir «%1$s»</string>
+    <string name="no_search_app">No hay ninguna app para buscar en internet</string>
+    <string name="no_files_app">No hay ninguna app de archivos</string>
+    <string name="qr_empty">Ese código no tiene texto</string>
+    <string name="qr_downloading">Google aún está bajando el lector. Prueba en un momento</string>
+    <string name="qr_failed">No se ha podido abrir el lector de QR</string>
+    <string name="wifi_failed">Android no ha podido guardar la red</string>
+    <string name="wifi_known">Ya tenías guardada esa red</string>
+    <string name="wifi_password">Clave de wifi</string>
+    <string name="wifi_choose">Elige la red «%1$s»</string>
+    <string name="wifi_copied">Clave copiada. Elige la red «%1$s»</string>
+    <string name="turn_on_in_settings">Actívalo en los ajustes de Android</string>
+    <string name="widget_failed">No se ha podido configurar el widget</string>
+
+    <plurals name="apps_missing">
+        <item quantity="one">Falta %d app que no está instalada.</item>
+        <item quantity="many">Faltan %d apps que no están instaladas.</item>
+        <item quantity="other">Faltan %d apps que no están instaladas.</item>
+    </plurals>
+    <plurals name="widgets_missing">
+        <item quantity="one">Hay que volver a añadir %d widget de otra app.</item>
+        <item quantity="many">Hay que volver a añadir %d widgets de otras apps.</item>
+        <item quantity="other">Hay que volver a añadir %d widgets de otras apps.</item>
+    </plurals>
+</resources>

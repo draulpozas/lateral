@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lateral</string>
+    <!-- The language of this file. Month and day names follow it. -->
+    <string name="language">en</string>
+
+    <!-- General -->
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="done">Done</string>
+    <string name="finished">Finished</string>
+    <string name="close">Close</string>
+    <string name="open">Open</string>
+    <string name="save">Save</string>
+    <string name="undo">Undo</string>
+    <string name="show">Show</string>
+    <string name="more_options">More options</string>
+    <string name="apps">Apps</string>
+    <string name="all_apps">All apps</string>
+    <string name="search_app">Search apps</string>
+    <string name="no_app_found">No app has that name.</string>
+    <string name="has_notices">Has notifications</string>
+
+    <!-- Dock -->
+    <string name="folder_named">%1$s folder</string>
+    <string name="always_last">Always at the bottom</string>
+    <string name="remove_from_dock">Remove %1$s from the dock</string>
+    <string name="arrange_dock">Arrange the dock</string>
+    <string name="arrange_dock_help">Drag each piece up or down. Tap a folder to edit it, or an app to change its color. The app list always stays at the bottom.</string>
+    <string name="dock_right">Dock on the right</string>
+    <string name="dock_left">Dock on the left</string>
+    <string name="off_dock">Off the dock</string>
+    <string name="add_named">Add %1$s</string>
+    <string name="add_app">Add app</string>
+    <string name="add_apps">Add apps</string>
+    <string name="apps_per_row">Apps per row</string>
+    <string name="per_row">%1$d per row</string>
+    <string name="as_list">As a list</string>
+    <string name="hidden_apps">Hidden apps</string>
+    <string name="folder_empty">This folder is empty.</string>
+
+    <!-- Folders -->
+    <string name="folder">Folder</string>
+    <string name="new_folder">New folder</string>
+    <string name="edit_folder">Edit folder</string>
+    <string name="create_folder">Create folder</string>
+    <string name="name">Name</string>
+    <string name="folder_social">Social</string>
+    <string name="folder_media">Media</string>
+    <string name="folder_work">Work</string>
+    <string name="folder_shopping">Shopping</string>
+
+    <!-- App menu -->
+    <string name="add_to_home">Add to home screen</string>
+    <string name="add_to_dock">Add to the dock</string>
+    <string name="remove_from_folder">Remove from %1$s</string>
+    <string name="edit_this_folder">Edit this folder</string>
+    <string name="unhide">Show in the app list again</string>
+    <string name="hide">Hide from the app list</string>
+    <string name="app_info">App info</string>
+    <string name="uninstall">Uninstall</string>
+
+    <!-- Hidden apps -->
+    <string name="none_hidden">There are none. Apps you hide leave the app list, but stay in the dock, the folders and the home screen.</string>
+    <string name="choose_hidden">Choose which to hide</string>
+
+    <!-- Home -->
+    <string name="home_empty">Your home screen is empty. Touch and hold here to add things.</string>
+    <string name="add">Add</string>
+    <string name="home_hint">Use Lateral as your home screen?</string>
+    <string name="use">Use it</string>
+    <string name="not_now">Not now</string>
+    <string name="search_web">Search the web</string>
+    <string name="close_search">Close the search</string>
+    <string name="scan_qr">Scan a QR code</string>
+    <string name="remove_named">Remove %1$s</string>
+    <string name="add_to_row">Add an app to this row</string>
+    <string name="remove_from_home">Remove from home screen</string>
+    <string name="with_margins">With margins</string>
+    <string name="full_width">Full width</string>
+    <string name="shorter">Shorter</string>
+    <string name="taller">Taller</string>
+    <string name="height">Height</string>
+    <string name="widget_gone">This widget is no longer available</string>
+
+    <!-- Adding to home -->
+    <string name="an_app">An app</string>
+    <string name="todays_agenda">Today\'s agenda</string>
+    <string name="agenda_about">The events in your calendar</string>
+    <string name="weather">Weather</string>
+    <string name="weather_about">Temperature and the next change</string>
+    <string name="calendar">Calendar</string>
+    <string name="calendar_about">The month or the week, with your events</string>
+    <string name="audio">Audio</string>
+    <string name="audio_about">Whatever is playing in any app, with its buttons</string>
+    <string name="another_apps_widget">A widget from another app</string>
+    <string name="widgets">Widgets</string>
+    <string name="search_widget">Search widgets</string>
+    <string name="no_widget_found">No widget has that name.</string>
+
+    <!-- Calendar and agenda -->
+    <string name="tap_for_events">Tap to see your events here</string>
+    <string name="no_events">No events</string>
+    <string name="nothing_left">Nothing else today</string>
+    <string name="today">Today</string>
+    <string name="and_more">and %1$d more</string>
+    <string name="back_to_today">Back to today</string>
+    <string name="see_month">Show the month</string>
+    <string name="see_week">Show the week</string>
+    <string name="previous_week">Previous week</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_week">Next week</string>
+    <string name="next_month">Next month</string>
+    <string name="see_day">Show the day</string>
+    <string name="has_events">Has events</string>
+    <string name="long_date">%1$s %2$d %3$s</string>
+    <string name="choose_calendars">Choose calendars</string>
+    <string name="see_events">See your events here</string>
+    <string name="asks_calendar">Asks for access to your calendar</string>
+    <string name="add_event">Add event</string>
+    <string name="open_calendar">Open the calendar</string>
+    <string name="all_day">All day</string>
+    <string name="days_in_month">%1$d to %2$d %3$s</string>
+    <string name="days_across">%1$d %2$s to %3$d %4$s</string>
+    <string name="starts_at">Starts: %1$s</string>
+    <string name="ends_at">Ends: %1$s</string>
+    <string name="calendars">Calendars</string>
+    <string name="see_calendars">See your calendars here</string>
+    <string name="calendars_help">The checked ones appear in the agenda and the calendar.</string>
+    <string name="no_calendars">There are no calendars on this phone.</string>
+    <string name="calendars_hidden">Calendars you have hidden in your calendar app are not listed here.</string>
+    <string name="unnamed">Unnamed</string>
+    <string name="untitled">Untitled</string>
+    <string name="no_calendar_app">There is no calendar app</string>
+
+    <!-- Weather -->
+    <string name="weather_settings">Weather settings</string>
+    <string name="tap_for_weather">Tap to set up the weather</string>
+    <string name="weather_failed">No weather data. Tap to retry</string>
+    <string name="weather_loading">Checking the weather…</string>
+    <string name="sky_clear">Clear</string>
+    <string name="sky_partly">Partly cloudy</string>
+    <string name="sky_fog">Fog</string>
+    <string name="sky_cloudy">Cloudy</string>
+    <string name="rain">Rain</string>
+    <string name="snow">Snow</string>
+    <string name="storm">Storm</string>
+    <string name="from_hour">%1$s from %2$d:00</string>
+    <string name="from_one">%1$s from %2$d:00</string>
+    <string name="until_hour">%1$s until %2$d:00</string>
+    <string name="until_one">%1$s until %2$d:00</string>
+    <string name="all_afternoon">%1$s all afternoon</string>
+    <string name="for_hours">%1$s for hours</string>
+    <string name="place">Place</string>
+    <string name="finding_you">Finding your location…</string>
+    <string name="city_from_location">%1$s, from your location</string>
+    <string name="location_failed">Your location was not found. Is it turned on?</string>
+    <string name="not_chosen">Not chosen</string>
+    <string name="update_location">Update location</string>
+    <string name="use_location">Use my location</string>
+    <string name="choose_city">Choose the city yourself</string>
+    <string name="weather_app">App that opens when you tap it</string>
+    <string name="your_city">Your city</string>
+    <string name="search_city">Search cities</string>
+    <string name="city_now">Now: %1$s</string>
+    <string name="no_city_found">No city has that name.</string>
+    <string name="city_search_failed">The search failed. Check your connection.</string>
+    <string name="weather_credit">Weather data by Open-Meteo.com (CC BY 4.0)</string>
+    <string name="your_location">Your location</string>
+    <string name="turn_on_location">Turn on your phone\'s location</string>
+
+    <!-- Audio -->
+    <string name="audio_settings">Audio settings</string>
+    <string name="tap_for_audio">Tap to see what is playing here</string>
+    <string name="nothing_playing">Nothing is playing</string>
+    <string name="asks_notices">Asks for access to your notifications</string>
+    <string name="tap_to_choose_apps">Tap to choose your apps</string>
+    <string name="open_named">Open %1$s</string>
+    <string name="tap_to_open_app">Tap to open an app</string>
+    <string name="previous">Previous</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="next">Next</string>
+    <string name="audio_apps">Apps to open when nothing is playing</string>
+    <string name="audio_one">If you choose only one, it opens straight away.</string>
+    <string name="which_app">What shall we open?</string>
+
+    <!-- Look -->
+    <string name="look">Look</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="like_phone">Same as phone</string>
+    <string name="dark_help">Darkens the weather, the calendar and the icons without a color of their own.</string>
+    <string name="icons">Icons</string>
+    <string name="icons_uniform">Uniform</string>
+    <string name="icons_original">Original</string>
+    <string name="notice_dots">Notification dots</string>
+    <string name="dots_help">A dot on apps with notifications. Lateral only looks at which app they come from, not at what they say.</string>
+    <string name="background">Background color</string>
+    <string name="background_help">Dark cards take a matching shade.</string>
+    <string name="layout_copy">Layout backup</string>
+    <string name="layout_copy_help">Saves the dock, the folders, the home screen and the colors to a file. Restoring it replaces what you have.</string>
+    <string name="save_copy">Save backup</string>
+    <string name="restore_copy">Restore</string>
+    <string name="restored">Layout restored.</string>
+    <string name="copy_saved">Backup saved</string>
+    <string name="copy_failed">The backup could not be saved</string>
+    <string name="not_a_copy">That file is not a Lateral backup</string>
+    <string name="apps_color">Apps color</string>
+    <string name="app_color">App color</string>
+    <string name="original_color">Original color</string>
+    <string name="custom_color">Custom color</string>
+    <string name="custom">Custom</string>
+    <string name="hue">Hue</string>
+    <string name="intensity">Intensity</string>
+    <string name="lightness">Lightness</string>
+
+    <!-- Colors -->
+    <string name="yellow">Yellow</string>
+    <string name="orange">Orange</string>
+    <string name="mint">Mint</string>
+    <string name="pink">Pink</string>
+    <string name="lilac">Lilac</string>
+    <string name="cream">Cream</string>
+    <string name="sky">Sky blue</string>
+    <string name="green">Green</string>
+    <string name="lime">Lime</string>
+    <string name="peach">Peach</string>
+    <string name="coral">Coral</string>
+    <string name="magenta">Magenta</string>
+    <string name="violet">Violet</string>
+    <string name="turquoise">Turquoise</string>
+    <string name="sand">Sand</string>
+    <string name="gray">Gray</string>
+    <string name="black">Black</string>
+    <string name="graphite">Graphite</string>
+    <string name="navy">Navy</string>
+    <string name="petrol">Petrol</string>
+    <string name="forest">Forest</string>
+    <string name="wine">Wine</string>
+    <string name="plum">Plum</string>
+    <string name="brown">Brown</string>
+    <string name="red">Red</string>
+    <string name="original">Original</string>
+    <string name="slate">Slate</string>
+    <string name="blue">Blue</string>
+    <string name="olive">Olive</string>
+
+    <!-- Messages -->
+    <string name="cannot_open">%1$s could not be opened</string>
+    <string name="cannot_open_shortcut">“%1$s” could not be opened</string>
+    <string name="no_search_app">There is no app to search the web</string>
+    <string name="no_files_app">There is no files app</string>
+    <string name="qr_empty">That code has no text</string>
+    <string name="qr_downloading">Google is still downloading the scanner. Try again in a moment</string>
+    <string name="qr_failed">The QR scanner could not be opened</string>
+    <string name="wifi_failed">Android could not save the network</string>
+    <string name="wifi_known">You already had that network</string>
+    <string name="wifi_password">Wi-Fi password</string>
+    <string name="wifi_choose">Choose the network “%1$s”</string>
+    <string name="wifi_copied">Password copied. Choose the network “%1$s”</string>
+    <string name="turn_on_in_settings">Turn it on in Android settings</string>
+    <string name="widget_failed">The widget could not be set up</string>
+
+    <plurals name="apps_missing">
+        <item quantity="one">%d app is missing because it is not installed.</item>
+        <item quantity="other">%d apps are missing because they are not installed.</item>
+    </plurals>
+    <plurals name="widgets_missing">
+        <item quantity="one">%d widget from another app has to be added again.</item>
+        <item quantity="other">%d widgets from other apps have to be added again.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <color name="ground">#0F2A33</color>
+    <style name="Theme.Lateral" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorAccent">#F26B3A</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
