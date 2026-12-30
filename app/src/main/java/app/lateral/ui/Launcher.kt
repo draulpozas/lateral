@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.stateDescription
 import app.lateral.R
 import app.lateral.data.Shortcut
 import android.appwidget.AppWidgetProviderInfo
+import android.content.pm.LauncherActivityInfo
 import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
@@ -79,6 +80,8 @@ interface Host {
     fun askCalendar()
     fun askHome()
     fun addWidget(info: AppWidgetProviderInfo)
+    /** Abre la pantalla de otra app que crea un acceso directo, y lo pone en el inicio. */
+    fun addShortcut(maker: LauncherActivityInfo)
     fun removeWidget(item: SystemWidget)
     fun widgetView(id: Int): View?
     fun askLocation()

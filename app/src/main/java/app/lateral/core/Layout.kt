@@ -41,6 +41,14 @@ val PER_ROW = 2..4
 const val MIN_WIDGET_DP = 80
 const val MAX_WIDGET_DP = 560
 
+/**
+ * Un acceso directo que otra app ha puesto en Lateral se coloca como una app más, con esta clave.
+ * El id lo elige esa app: se escapa `#`, que separa el perfil.
+ */
+fun pinKey(pkg: String, id: String) = "$pkg/@" + id.replace("%", "%25").replace("#", "%23")
+/** Ninguna actividad se llama empezando por `@`. */
+fun isPin(key: String) = "/@" in key
+
 /** Todo lo que el usuario coloca. Inmutable: cada cambio devuelve una copia. */
 data class Layout(
     val dock: List<DockItem> = emptyList(),
@@ -112,6 +120,8 @@ data class Layout(
         return if (last is AppRow && last.apps.size < ROW_SIZE) addToRow(last.id, app)
         else copy(home = home + AppRow(id, listOf(app)))
     }
+
+    fun onHome(app: String) = home.any { it is AppRow && app in it.apps }
 
     fun addToRow(rowId: String, app: String) = copy(home = home.map {
         if (it is AppRow && it.id == rowId && it.apps.size < ROW_SIZE && app !in it.apps) it.copy(apps = it.apps + app) else it

@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.LauncherActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -39,8 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import app.lateral.core.*
 import app.lateral.data.AppEntry
+import app.lateral.data.Offer
 import app.lateral.data.Store
 import app.lateral.data.fetchCities
+import app.lateral.data.shortcutIcon
 import app.lateral.data.speech
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +88,7 @@ fun Pages(store: Store, ui: Control, host: Host) {
                 close()
             }
             Page.AddHome -> AddHome(store, ui, close)
-            Page.Widgets -> Widgets(close) { close(); host.addWidget(it) }
+            Page.Widgets -> Widgets(store, close) { w -> close(); w.info?.let(host::addWidget); w.maker?.let(host::addShortcut) }
             Page.Cities -> Cities(store) { ui.page = Page.WeatherSetup }
         }
     }
@@ -165,6 +168,28 @@ private fun AppMenu(page: Page.AppMenu, store: Store, ui: Control, host: Host) {
     }
 }
 
+// --- Acceso directo de otra app
+
+/** Sale encima de la app que lo pide. [add]: true para el dock y false para el inicio. */
+@Composable
+fun PinScreen(offer: Offer, store: Store, close: () -> Unit, add: (Boolean) -> Unit) {
+    val ground = store.layout?.ground ?: 0
+    remember(ground) { Look.paint(ground) }
+    LaunchedEffect(offer) { store.drawIcon(offer) }
+    val app = offer.entry
+    Drawer(close) {
+        Row(Modifier.padding(12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            AppCircle(app, 44.dp, 21.dp, Ink, Cream)
+            Column(Modifier.weight(1f)) {
+                T(app.label, 20, weight = 700, lines = 2)
+                if (offer.from.isNotEmpty()) T(str(R.string.shortcut_from, offer.from), 14, color = Soft)
+            }
+        }
+        Choice(str(R.string.add_to_home)) { add(false) }
+        if (store.layout?.dock.orEmpty().none { it.app == app.key }) Choice(str(R.string.add_to_dock)) { add(true) }
+    }
+}
+
 // --- Elegir una app
 
 @Composable
@@ -231,48 +256,57 @@ private fun AddHome(store: Store, ui: Control, close: () -> Unit) = Sheet(str(R.
     if (BuiltIn.WEATHER !in have) Choice(str(R.string.weather), str(R.string.weather_about)) { add(BuiltIn.WEATHER) }
     if (BuiltIn.MONTH !in have) Choice(str(R.string.calendar), str(R.string.calendar_about)) { add(BuiltIn.MONTH) }
     if (BuiltIn.AUDIO !in have) Choice(str(R.string.audio), str(R.string.audio_about)) { add(BuiltIn.AUDIO) }
-    Choice(str(R.string.another_apps_widget)) { ui.page = Page.Widgets }
+    Choice(str(R.string.another_apps_widget), str(R.string.another_apps_widget_about)) { ui.page = Page.Widgets }
 }
 
 // --- Widgets de otras apps
 
-private class WidgetChoice(val info: AppWidgetProviderInfo, val label: String, val app: String)
+/** Un widget ([info]) o una pantalla que crea un acceso directo ([maker]). */
+private class WidgetChoice(val key: String, val label: String, val app: String, val info: AppWidgetProviderInfo? = null, val maker: LauncherActivityInfo? = null)
 
-private fun installedWidgets(context: Context): List<WidgetChoice> {
+private fun installedWidgets(context: Context, makers: List<LauncherActivityInfo>): List<WidgetChoice> {
     val pm = context.packageManager
     return sortApps(
         AppWidgetManager.getInstance(context).installedProviders
             .filter { it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
             .map { i ->
                 val app = try { pm.getApplicationLabel(pm.getApplicationInfo(i.provider.packageName, 0)).toString() } catch (_: Exception) { i.provider.packageName }
-                WidgetChoice(i, i.loadLabel(pm), app)
+                WidgetChoice(i.provider.flattenToShortString(), i.loadLabel(pm), app, info = i)
+            } + makers.map { m ->
+                WidgetChoice("${m.componentName.flattenToShortString()} ${m.user.hashCode()}", m.label.toString(), pm.getApplicationLabel(m.applicationInfo).toString(), maker = m)
             },
     ) { "${it.app} ${it.label}" }
 }
 
 @Composable
-private fun Widgets(close: () -> Unit, onPick: (AppWidgetProviderInfo) -> Unit) = Sheet(str(R.string.widgets), close) {
+private fun Widgets(store: Store, close: () -> Unit, onPick: (WidgetChoice) -> Unit) = Sheet(str(R.string.widgets), close) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
-    val all by produceState<List<WidgetChoice>?>(null) { value = withContext(Dispatchers.IO) { installedWidgets(context) } }
+    val all by produceState<List<WidgetChoice>?>(null) { value = withContext(Dispatchers.IO) { installedWidgets(context, store.shortcutMakers()) } }
     val found = remember(all, query) { searchApps(all.orEmpty(), query) { "${it.app} ${it.label}" } }
     LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(found, { it.info.provider.flattenToShortString() }) { w ->
+        items(found, { it.key }) { w ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Slab).clickable { onPick(w.info) }.padding(14.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Slab).clickable { onPick(w) }.padding(14.dp),
                 Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
             ) {
-                val picture by produceState<ImageBitmap?>(null, w) { value = withContext(Dispatchers.IO) { preview(context, w.info) } }
-                Box(Modifier.size(96.dp, 72.dp), Alignment.Center) { picture?.let { Image(it, null, Modifier.fillMaxSize()) } }
+                val picture by produceState<ImageBitmap?>(null, w) { value = withContext(Dispatchers.IO) { w.info?.let { preview(context, it) } ?: w.maker?.let(::makerIcon) } }
+                Box(Modifier.size(96.dp, 72.dp), Alignment.Center) { picture?.let { Image(it, null, if (w.maker == null) Modifier.fillMaxSize() else Modifier.size(48.dp)) } }
                 Column(Modifier.weight(1f)) {
                     T(w.label, 16, weight = 600, lines = 2)
-                    T(w.app, 14, color = Soft)
+                    T(if (w.maker == null) w.app else str(R.string.shortcut_from, w.app), 14, color = Soft, lines = 2)
                 }
             }
         }
         if (all != null && found.isEmpty()) item { T(str(R.string.no_widget_found), 16, Modifier.padding(8.dp), color = Soft, lines = 2) }
     }
     Field(query, { query = it }, str(R.string.search_widget), Modifier.padding(vertical = 12.dp))
+}
+
+private fun makerIcon(m: LauncherActivityInfo): ImageBitmap? = try {
+    m.getIcon(0)?.let { shortcutIcon(it, 144) }
+} catch (_: Exception) {
+    null
 }
 
 private fun preview(context: Context, info: AppWidgetProviderInfo): ImageBitmap? = try {

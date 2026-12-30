@@ -16,6 +16,7 @@ In `app/src/main/java/app/lateral/`:
 | `ui/Control.kt` | All the gestures |
 | `ui/Launcher.kt`, `Home.kt`, `Pages.kt`, `Colors.kt`, `Theme.kt` | Dock and panels, home, editing pages, color picker, style |
 | `MainActivity.kt` | Everything that talks to other apps or asks for permissions |
+| `PinActivity.kt` | What Android opens when another app wants to add a shortcut |
 
 ## Building and testing
 

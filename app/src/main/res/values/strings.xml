@@ -94,9 +94,10 @@
     <string name="audio">Audio</string>
     <string name="audio_about">Whatever is playing in any app, with its buttons</string>
     <string name="another_apps_widget">A widget from another app</string>
-    <string name="widgets">Widgets</string>
-    <string name="search_widget">Search widgets</string>
-    <string name="no_widget_found">No widget has that name.</string>
+    <string name="another_apps_widget_about">Or a shortcut to something it does</string>
+    <string name="widgets">Widgets and shortcuts</string>
+    <string name="search_widget">Search widgets and shortcuts</string>
+    <string name="no_widget_found">Nothing here has that name.</string>
 
     <!-- Calendar and agenda -->
     <string name="tap_for_events">Tap to see your events here</string>
@@ -248,6 +249,9 @@
     <!-- Messages -->
     <string name="cannot_open">%1$s could not be opened</string>
     <string name="cannot_open_shortcut">“%1$s” could not be opened</string>
+    <string name="shortcut_from">Shortcut from %1$s</string>
+    <string name="shortcut_added">Shortcut added</string>
+    <string name="shortcut_failed">The shortcut could not be added</string>
     <string name="no_search_app">There is no app to search the web</string>
     <string name="no_files_app">There is no files app</string>
     <string name="qr_empty">That code has no text</string>
@@ -264,6 +268,10 @@
     <plurals name="apps_missing">
         <item quantity="one">%d app is missing because it is not installed.</item>
         <item quantity="other">%d apps are missing because they are not installed.</item>
+    </plurals>
+    <plurals name="shortcuts_missing">
+        <item quantity="one">%d shortcut has to be added again from its app.</item>
+        <item quantity="other">%d shortcuts have to be added again from their apps.</item>
     </plurals>
     <plurals name="widgets_missing">
         <item quantity="one">%d widget from another app has to be added again.</item>

@@ -14,6 +14,7 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Intent
+import android.content.pm.LauncherActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
@@ -33,10 +34,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import app.lateral.core.DayEvent
@@ -102,6 +105,8 @@ class MainActivity : ComponentActivity(), Host {
             }
         }
     }
+
+    private val maker = registerForActivityResult(StartIntentSenderForResult()) { r -> if (r.resultCode == Activity.RESULT_OK) addMade(r.data) }
 
     private val copyTo = registerForActivityResult(CreateDocument("application/json")) { uri ->
         if (uri != null) store.saveCopy(uri) { say(if (it) R.string.copy_saved else R.string.copy_failed) }
@@ -377,6 +382,17 @@ class MainActivity : ComponentActivity(), Host {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile),
         )
+    }
+
+    override fun addShortcut(maker: LauncherActivityInfo) {
+        val ask = store.makerIntent(maker) ?: return say(R.string.shortcut_failed)
+        this.maker.launch(IntentSenderRequest.Builder(ask).build())
+    }
+
+    /** [data]: lo que devuelve la otra app, con el acceso directo ya hecho. */
+    internal fun addMade(data: Intent?) {
+        val offer = data?.let(store::offer)
+        if (offer == null || !store.accept(offer, toDock = false)) say(R.string.shortcut_failed)
     }
 
     private fun configure() {

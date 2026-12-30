@@ -23,7 +23,7 @@ centro y se abre ahí mismo. El inicio es un solo scroll vertical, con iconos y 
   calendario. Tú eliges qué calendarios aparecen.
 - **Tiempo**, según tu ubicación o en la ciudad que elijas. De noche, la luna sale en su fase real.
 - **Audio**: lo que suena en cualquier app, con sus botones.
-- **Widgets de otras apps**, con márgenes o a lo ancho.
+- **Widgets de otras apps**, con márgenes o a lo ancho, y **accesos directos**, como los de las webs de tu navegador.
 - **Buscador**: tira del inicio hacia abajo para buscar en internet con tu navegador y tu buscador, o para leer un código
   QR. Entiende enlaces, redes wifi y contactos.
 - **Aspecto**: iconos homogéneos u originales, modo oscuro, color de fondo y puntos de aviso.

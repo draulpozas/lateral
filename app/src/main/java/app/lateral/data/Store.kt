@@ -7,12 +7,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.IntentSender
 import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.database.ContentObserver
+import android.graphics.drawable.Drawable
 import android.location.Location
 import android.net.Uri
 import android.os.Handler
@@ -57,7 +59,7 @@ val Context.speech: Locale get() {
     return resources.configuration.locales[0].takeIf { it.language == language } ?: Locale.forLanguageTag(language)
 }
 
-/** Una app que se puede abrir. [main]: del perfil personal, no del de trabajo. */
+/** Una app que se puede abrir, o un acceso directo ([pin]) de una. [main]: del perfil personal, no del de trabajo. */
 @Stable
 class AppEntry(
     val key: String,
@@ -67,7 +69,8 @@ class AppEntry(
     val main: Boolean,
     val category: Int,
     val removable: Boolean,
-    internal val info: LauncherActivityInfo,
+    internal val info: LauncherActivityInfo?,
+    internal val pin: ShortcutInfo? = null,
 ) {
     var icon by mutableStateOf<AppIcon?>(null)
     /** Tiene notificaciones y hay que enseñarlo. */
@@ -76,6 +79,9 @@ class AppEntry(
 
 /** Una acción que ofrece una app, como «Nueva pestaña». */
 class Shortcut(val label: String, val icon: ImageBitmap?, internal val info: ShortcutInfo)
+
+/** Un acceso directo que otra app quiere poner. [from]: cómo se llama esa app. */
+class Offer(val entry: AppEntry, val from: String, internal val request: LauncherApps.PinItemRequest)
 
 /** Un diseño recién recuperado. [before]: el que había, por si hay que volver. */
 class Restored(val before: Layout, val note: String)
@@ -109,6 +115,7 @@ class Store(private val app: Application) {
     /** null hasta que hay algo que enseñar. */
     var layout by mutableStateOf(readLayout()); private set
     var apps by mutableStateOf<List<AppEntry>>(emptyList()); private set
+    /** Las apps y también los accesos directos, que no salen en la lista. */
     var byKey by mutableStateOf<Map<String, AppEntry>>(emptyMap()); private set
     var today by mutableStateOf<LocalDate>(LocalDate.now()); private set
     /** null: sin permiso para leer el calendario. */
@@ -138,6 +145,9 @@ class Store(private val app: Application) {
     private var locatedAt = 0L
     private var observing = false
     private val stale = HashSet<String>()
+    /** Android ha dicho qué accesos directos hay. Solo se lo dice a la pantalla de inicio predeterminada. */
+    private var knowsPins = false
+    private var pinsCleaned = false
 
     init {
         launcher.registerCallback(object : LauncherApps.Callback() {
@@ -146,6 +156,10 @@ class Store(private val app: Application) {
             override fun onPackageRemoved(name: String, user: UserHandle) = loadApps(name)
             override fun onPackagesAvailable(names: Array<out String>, user: UserHandle, replacing: Boolean) = loadApps()
             override fun onPackagesUnavailable(names: Array<out String>, user: UserHandle, replacing: Boolean) = loadApps()
+            override fun onShortcutsChanged(name: String, shortcuts: MutableList<ShortcutInfo>, user: UserHandle) {
+                // Hay apps que cambian sus atajos a cada momento: solo interesan las que tienen alguno puesto.
+                if (byKey.values.any { it.pin != null && it.component.packageName == name && it.user == user }) loadApps(name)
+            }
         })
         val clock = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = refreshDay()
@@ -260,7 +274,9 @@ class Store(private val app: Application) {
             update { copy.copy(home = home).forget(gone::contains) }
             restored = Restored(before, buildList {
                 add(app.getString(R.string.restored))
-                if (gone.isNotEmpty()) add(app.resources.getQuantityString(R.plurals.apps_missing, gone.size, gone.size))
+                val (pins, apps) = gone.partition(::isPin)
+                if (apps.isNotEmpty()) add(app.resources.getQuantityString(R.plurals.apps_missing, apps.size, apps.size))
+                if (pins.isNotEmpty()) add(app.resources.getQuantityString(R.plurals.shortcuts_missing, pins.size, pins.size))
                 if (widgets > 0) add(app.resources.getQuantityString(R.plurals.widgets_missing, widgets, widgets))
             }.joinToString(" "))
             done(true)
@@ -285,27 +301,32 @@ class Store(private val app: Application) {
         changed?.let(stale::add)
         loading?.cancel()
         loading = scope.launch {
-            val list = withContext(Dispatchers.Default) { queryApps() }
-            for (a in list) if (a.component.packageName !in stale) a.icon = byKey[a.key]?.icon
+            val (list, pins) = withContext(Dispatchers.Default) { queryApps() to queryPins() }
+            val every = list + pins.orEmpty()
+            for (a in every) if (a.component.packageName !in stale) a.icon = byKey[a.key]?.icon
             stale.clear()
             markNotices(list)
-            byKey = list.associateBy { it.key }
+            byKey = every.associateBy { it.key }
             apps = list
+            knowsPins = pins != null
             if (layout == null) {
                 layout = defaultLayout(app, list)
                 save()
             } else {
                 forgetUninstalled()
             }
+            if (pins != null && !pinsCleaned) dropPins(pins)
             drawIcons()
         }
     }
+
+    private fun suffix(user: UserHandle) = if (user == Process.myUserHandle()) "" else "#${users.getSerialNumberForUser(user)}"
 
     private fun queryApps(): List<AppEntry> {
         val me = Process.myUserHandle()
         val found = launcher.profiles.flatMap { user ->
             val main = user == me
-            val suffix = if (main) "" else "#${users.getSerialNumberForUser(user)}"
+            val suffix = suffix(user)
             launcher.getActivityList(null, user).filter { it.componentName.packageName != app.packageName }.map { i ->
                 AppEntry(
                     key = i.componentName.flattenToShortString() + suffix,
@@ -322,13 +343,104 @@ class Store(private val app: Application) {
         return sortApps(found.distinctBy { it.key }) { it.label }
     }
 
+    /** Los accesos directos puestos en Lateral; null si Android no los dice. */
+    private fun queryPins(): List<AppEntry>? {
+        try {
+            // Sin desbloquear el móvil no se saben, que no es lo mismo que no tener ninguno.
+            if (!launcher.hasShortcutHostPermission() || !users.isUserUnlocked(Process.myUserHandle())) return null
+            val query = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+            return launcher.profiles.filter(users::isUserUnlocked).flatMap { user -> (launcher.getShortcuts(query, user) ?: return null).map(::pinEntry) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Accesos directos", e)
+            return null
+        }
+    }
+
+    private fun pinEntry(i: ShortcutInfo) = AppEntry(
+        key = pinKey(i.`package`, i.id) + suffix(i.userHandle),
+        label = listOf(i.shortLabel, i.longLabel, i.`package`).firstNotNullOf { l -> l?.toString()?.trim()?.ifEmpty { null } },
+        component = i.activity ?: ComponentName(i.`package`, ""),
+        user = i.userHandle,
+        main = i.userHandle == Process.myUserHandle(),
+        category = ApplicationInfo.CATEGORY_UNDEFINED,
+        removable = false,
+        info = null,
+        pin = i,
+    )
+
+    /** Suelta los que el usuario ha quitado. Solo al arrancar, para que «Deshacer» los siga encontrando. */
+    private fun dropPins(pins: List<AppEntry>) {
+        val used = layout?.mentioned() ?: return
+        pinsCleaned = true
+        for ((owner, all) in pins.groupBy { it.component.packageName to it.user }) {
+            val keep = all.filter { it.key in used }
+            if (keep.size < all.size) try {
+                launcher.pinShortcuts(owner.first, keep.mapNotNull { it.pin?.id }, owner.second)
+            } catch (e: Exception) {
+                Log.w(TAG, "Soltar accesos directos", e)
+            }
+        }
+    }
+
+    /** Pantallas con las que otras apps crean accesos directos, como la de reconocer canciones de Google. */
+    fun shortcutMakers(): List<LauncherActivityInfo> = try {
+        if (!launcher.hasShortcutHostPermission()) emptyList()
+        else launcher.profiles.flatMap { launcher.getShortcutConfigActivityList(null, it) }.filter { it.componentName.packageName != app.packageName }
+    } catch (e: Exception) {
+        Log.w(TAG, "Creadores de accesos directos", e)
+        emptyList()
+    }
+
+    fun makerIntent(maker: LauncherActivityInfo): IntentSender? = try {
+        launcher.getShortcutConfigActivityIntent(maker)
+    } catch (e: Exception) {
+        Log.w(TAG, "Crear acceso directo", e)
+        null
+    }
+
+    /** Lo que otra app pide poner; null si la petición no vale. */
+    fun offer(intent: Intent): Offer? = try {
+        val request = launcher.getPinItemRequest(intent)?.takeIf { it.isValid }
+        request?.shortcutInfo?.let { i ->
+            val from = try { app.packageManager.run { getApplicationLabel(getApplicationInfo(i.`package`, 0)).toString() } } catch (_: PackageManager.NameNotFoundException) { "" }
+            Offer(pinEntry(i), from, request)
+        }
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Petición de acceso directo", e)
+        null
+    }
+
+    fun accept(o: Offer, toDock: Boolean): Boolean {
+        if (layout == null) return false
+        try {
+            if (!o.request.accept()) return false
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Aceptar acceso directo", e)
+            return false
+        }
+        val key = o.entry.key
+        update { if (toDock) it.addDockApp(newId(), key) else if (it.onHome(key)) it else it.addHomeApp(newId(), key) }
+        // Corta la carga que hubiera a medias, que aún no lo conoce y lo olvidaría.
+        loadApps()
+        return true
+    }
+
     /** Los iconos que faltan o que son del otro estilo, empezando por los que ya se están viendo. */
     private fun drawIcons() {
         drawing?.cancel()
-        drawing = scope.launch { drawIcons(apps, layout?.originalIcons == true) }
+        drawing = scope.launch { drawIcons(byKey.values, layout?.originalIcons == true) }
     }
 
-    private suspend fun drawIcons(list: List<AppEntry>, original: Boolean) {
+    suspend fun drawIcon(o: Offer) = drawIcons(listOf(o.entry), layout?.originalIcons == true)
+
+    /** Un acceso directo sin icono propio lleva el de su app. */
+    private fun drawable(a: AppEntry, density: Int): Drawable {
+        if (a.info != null) return a.info.getIcon(density)
+        val own = try { a.pin?.let { launcher.getShortcutIconDrawable(it, density) } } catch (e: Exception) { Log.w(TAG, "Icono de ${a.key}", e); null }
+        return own ?: app.packageManager.getApplicationIcon(a.component.packageName)
+    }
+
+    private suspend fun drawIcons(list: Collection<AppEntry>, original: Boolean) {
         val shown = layout?.mentioned().orEmpty()
         val metrics = app.resources.displayMetrics
         val full = (78 * metrics.density).toInt()
@@ -336,7 +448,7 @@ class Store(private val app: Application) {
         for (a in list.filter { it.icon?.original != original }.sortedByDescending { it.key in shown }) {
             a.icon = withContext(Dispatchers.Default) {
                 try {
-                    renderIcon(a.info.getIcon(metrics.densityDpi * 3 / 2), full, glyph, original)
+                    renderIcon(drawable(a, metrics.densityDpi * 3 / 2), full, glyph, original)
                 } catch (e: Exception) {
                     Log.w(TAG, "Icono de ${a.key}", e)
                     a.icon
@@ -347,7 +459,7 @@ class Store(private val app: Application) {
 
     /** Una app suspendida o de un perfil en pausa no sale en la lista, pero no hay que olvidarla. */
     private fun missing(l: Layout) = l.mentioned().filterTo(HashSet()) { key ->
-        key !in byKey && '#' !in key && try {
+        key !in byKey && '#' !in key && if (isPin(key) && knowsPins) true else try {
             app.packageManager.getPackageInfo(key.substringBefore('/'), 0)
             false
         } catch (_: PackageManager.NameNotFoundException) {
@@ -361,7 +473,7 @@ class Store(private val app: Application) {
     }
 
     fun open(a: AppEntry): Boolean = try {
-        launcher.startMainActivity(a.component, a.user, null, null)
+        if (a.pin != null) launcher.startShortcut(a.pin, null, null) else launcher.startMainActivity(a.component, a.user, null, null)
         true
     } catch (e: Exception) {
         Log.w(TAG, "No se pudo abrir ${a.key}", e)
@@ -447,8 +559,11 @@ class Store(private val app: Application) {
     fun retryWeather() = if (layout?.autoCity == true && layout?.city == null) locate(force = true) else refreshWeather(force = true)
 
     fun checkHome() {
+        val before = isDefaultHome
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         isDefaultHome = app.packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == app.packageName
+        // Los accesos directos no se ven hasta ahora.
+        if (isDefaultHome && !before) loadApps()
     }
 
     fun dismissHint() {

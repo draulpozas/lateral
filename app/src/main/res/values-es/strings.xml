@@ -93,9 +93,10 @@
     <string name="audio">Audio</string>
     <string name="audio_about">Lo que suena en cualquier app, con sus botones</string>
     <string name="another_apps_widget">Un widget de otra app</string>
-    <string name="widgets">Widgets</string>
-    <string name="search_widget">Buscar widget</string>
-    <string name="no_widget_found">No hay ningún widget con ese nombre.</string>
+    <string name="another_apps_widget_about">O un acceso directo a algo que haga</string>
+    <string name="widgets">Widgets y accesos directos</string>
+    <string name="search_widget">Buscar widget o acceso directo</string>
+    <string name="no_widget_found">No hay nada con ese nombre.</string>
 
     <!-- Calendar and agenda -->
     <string name="tap_for_events">Toca para ver aquí tus eventos</string>
@@ -247,6 +248,9 @@
     <!-- Messages -->
     <string name="cannot_open">No se ha podido abrir %1$s</string>
     <string name="cannot_open_shortcut">No se ha podido abrir «%1$s»</string>
+    <string name="shortcut_from">Acceso directo de %1$s</string>
+    <string name="shortcut_added">Acceso directo añadido</string>
+    <string name="shortcut_failed">No se ha podido añadir el acceso directo</string>
     <string name="no_search_app">No hay ninguna app para buscar en internet</string>
     <string name="no_files_app">No hay ninguna app de archivos</string>
     <string name="qr_empty">Ese código no tiene texto</string>
@@ -264,6 +268,11 @@
         <item quantity="one">Falta %d app que no está instalada.</item>
         <item quantity="many">Faltan %d apps que no están instaladas.</item>
         <item quantity="other">Faltan %d apps que no están instaladas.</item>
+    </plurals>
+    <plurals name="shortcuts_missing">
+        <item quantity="one">Hay que volver a añadir %d acceso directo desde su app.</item>
+        <item quantity="many">Hay que volver a añadir %d accesos directos desde sus apps.</item>
+        <item quantity="other">Hay que volver a añadir %d accesos directos desde sus apps.</item>
     </plurals>
     <plurals name="widgets_missing">
         <item quantity="one">Hay que volver a añadir %d widget de otra app.</item>

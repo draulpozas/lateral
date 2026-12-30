@@ -22,6 +22,12 @@ class CoreTest {
     )
 
     @Test fun jsonRoundTrip() = assertEquals(full, Layout.fromJson(full.toJson()))
+    @Test fun shortcutKeys() {
+        val key = pinKey("org.navegador", "https://x.es/a#b%23")
+        assertEquals("org.navegador", key.substringBefore('/'))
+        assertTrue(isPin(key)); assertFalse('#' in key); assertFalse(isPin("org.navegador/.Inicio"))
+        assertNotEquals(pinKey("p", "a#b"), pinKey("p", "a%23b"))
+    }
     @Test fun allAppsCannotBeRemoved() = assertEquals(full, full.removeDock(ALL_APPS_ID))
     @Test fun allAppsComesBackIfMissing() =
         assertEquals(listOf("f", ALL_APPS_ID), Layout.fromJson(Layout(dock = listOf(folder)).toJson()).dock.map { it.id })

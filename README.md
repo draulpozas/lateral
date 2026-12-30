@@ -23,7 +23,7 @@ please [open an issue](https://github.com/draulpozas/lateral/issues).
   You choose which calendars appear.
 - **Weather**, from your location or a city you choose. At night, the moon shows its real phase.
 - **Audio**: whatever is playing in any app, with its buttons.
-- **Widgets from other apps**, with or without margins.
+- **Widgets from other apps**, with or without margins, and **shortcuts**, such as websites from your browser.
 - **Search**: pull the home screen down to search the web with your own browser and search engine, or scan a QR code. It
   understands links, Wi-Fi networks and contacts.
 - **Look**: uniform or original icons, dark mode, background color and notification dots.

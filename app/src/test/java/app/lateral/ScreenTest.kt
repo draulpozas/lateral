@@ -49,6 +49,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.lateral.core.*
 import app.lateral.data.AppEntry
 import app.lateral.data.Notices
+import app.lateral.data.Store
 import app.lateral.data.Weather
 import app.lateral.data.renderIcon
 import app.lateral.ui.*
@@ -133,11 +134,32 @@ class FakeCalendar(private val names: Map<String, String> = emptyMap()) : Conten
 /** Robolectric no sabe buscar los atajos fijos: responde aquí, filtrando por app como Android. */
 @Implements(LauncherApps::class)
 class FakeShortcuts : ShadowLauncherApps() {
-    companion object { val all = mutableListOf<ShortcutInfo>() }
+    companion object {
+        val all = mutableListOf<ShortcutInfo>()
+        /** Los puestos en el inicio. */
+        val pinned = mutableListOf<ShortcutInfo>()
+        val opened = mutableListOf<String>()
+    }
+
+    /** Uno trae su icono y el otro no. */
+    @Implementation
+    fun getShortcutIconDrawable(shortcut: ShortcutInfo, density: Int): android.graphics.drawable.Drawable? =
+        if (shortcut.id == "canciones") null else ColorDrawable(0xFFD50000.toInt())
+
+    @Implementation
+    public override fun getShortcutConfigActivityIntent(maker: LauncherActivityInfo): android.content.IntentSender =
+        android.app.PendingIntent.getActivity(ApplicationProvider.getApplicationContext(), 0, Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(maker.componentName), android.app.PendingIntent.FLAG_IMMUTABLE).intentSender
+
+    @Implementation
+    public override fun startShortcut(shortcut: ShortcutInfo, from: android.graphics.Rect?, options: android.os.Bundle?) { opened += shortcut.id }
+
+    @Implementation
+    public override fun pinShortcuts(name: String, ids: List<String>, user: UserHandle) { pinned.removeAll { it.`package` == name && it.id !in ids } }
 
     @Implementation
     public override fun getShortcuts(query: LauncherApps.ShortcutQuery, user: UserHandle): List<ShortcutInfo>? {
         fun field(name: String) = query.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(query)
+        if (field("mPackage") == null) return pinned.toList()
         return all.filter { it.activity == field("mActivity") && it.activity!!.packageName == field("mPackage") }
     }
 }
@@ -892,6 +914,144 @@ class MoreScreensTest : Screens() {
             rule.waitForIdle()
             rule.onNodeWithText("Desinstalar").assertDoesNotExist()
         }
+    }
+
+    /** La petición que manda Android cuando una app quiere poner un acceso directo. */
+    private fun pinRequest(info: ShortcutInfo): Intent {
+        val inner = Class.forName("android.content.pm.IPinItemRequest")
+        var valid = true
+        val answers = java.lang.reflect.Proxy.newProxyInstance(inner.classLoader, arrayOf(inner)) { _, m, _ ->
+            when (m.name) {
+                "isValid" -> valid
+                "getShortcutInfo" -> info
+                "accept" -> { valid = false; FakeShortcuts.pinned += info; true }
+                else -> null
+            }
+        }
+        val request = LauncherApps.PinItemRequest::class.java.getDeclaredConstructor(inner, Int::class.javaPrimitiveType).apply { isAccessible = true }
+            .newInstance(answers, LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT)
+        return Intent(app, PinActivity::class.java).setAction(LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT).putExtra(LauncherApps.EXTRA_PIN_ITEM_REQUEST, request)
+    }
+
+    /** Como pantalla de inicio predeterminada y con el móvil desbloqueado. */
+    private fun allowShortcuts() {
+        shadowOf(app.getSystemService(LauncherApps::class.java)).setHasShortcutHostPermission(true)
+        shadowOf(app.getSystemService(android.os.UserManager::class.java)).setUserState(Process.myUserHandle(), org.robolectric.shadows.ShadowUserManager.UserState.STATE_RUNNING_UNLOCKED)
+    }
+
+    private fun web(id: String, name: String) = ShortcutInfo.Builder(app, id).setShortLabel(name).setIntent(Intent("x")).build()
+
+    @Test @Config(shadows = [FakeShortcuts::class]) fun otherAppsAddShortcuts() {
+        FakeShortcuts.pinned.clear(); FakeShortcuts.opened.clear()
+        allowShortcuts()
+        shadowOf(app.packageManager).setApplicationIcon(app.packageName, ColorDrawable(0xFF1E3A6E.toInt()))
+        // Android busca así la pantalla que confirma: si no la encuentra, las apps no ofrecen poner accesos directos.
+        assertEquals(PinActivity::class.java.name, app.packageManager.queryIntentActivities(Intent(LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT).setPackage(app.packageName), 0).single().activityInfo.name)
+
+        ActivityScenario.launch(MainActivity::class.java).use { start() }
+        fun loaded(key: String) = rule.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); key in app.store.byKey }
+        val news = pinKey(app.packageName, "https://noticias.es/#hoy")
+        val songs = pinKey(app.packageName, "canciones")
+        ActivityScenario.launch<PinActivity>(pinRequest(web("https://noticias.es/#hoy", "Noticias"))).use {
+            rule.onNodeWithText("Noticias").assertIsDisplayed()
+            Thread.sleep(500); shadowOf(Looper.getMainLooper()).idle()
+            shot("54-acceso-directo")
+            rule.onNodeWithText("Añadir al inicio").performClick()
+            loaded(news)
+        }
+        ActivityScenario.launch<PinActivity>(pinRequest(web("canciones", "Buscar canción"))).use {
+            rule.onNodeWithText("Añadir al dock").performClick()
+            loaded(songs)
+        }
+        val layout = app.store.layout!!
+        assertTrue(layout.onHome(news))
+        assertEquals(1, layout.dock.count { it.app == songs })
+        // No son apps: no salen en la lista.
+        assertTrue(app.store.apps.none { isPin(it.key) })
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            rule.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); listOf(news, songs).all { app.store.byKey[it]?.icon != null } }
+            rule.onNodeWithText("Buscar canción").performClick()
+            rule.onNodeWithText("Noticias").performScrollTo().performClick()
+            rule.waitForIdle()
+            shot("55-accesos-directos")
+            assertEquals(listOf("canciones", "https://noticias.es/#hoy"), FakeShortcuts.opened)
+        }
+    }
+
+    /** Una pantalla de otra app que crea accesos directos, como la de reconocer canciones de Google. */
+    private fun maker(): LauncherActivityInfo {
+        val activity = ActivityInfo().apply {
+            packageName = "p.google"; name = "p.google.Crear"; nonLocalizedLabel = "Reconocer canción"
+            applicationInfo = ApplicationInfo().apply { packageName = "p.google"; nonLocalizedLabel = "Google" }
+        }
+        fun make(name: String, vararg args: Any) = Class.forName("android.content.pm.$name").declaredConstructors
+            .first { it.parameterCount == args.size && it.parameterTypes[0] != android.os.Parcel::class.java }.apply { isAccessible = true }.newInstance(*args)
+        val inner = make("LauncherActivityInfoInternal", activity, make("IncrementalStatesInfo", false, 1f))
+        return make("LauncherActivityInfo", app, Process.myUserHandle(), inner) as LauncherActivityInfo
+    }
+
+    @Test @Config(shadows = [FakeShortcuts::class]) fun widgetListOffersShortcutsToo() {
+        FakeShortcuts.pinned.clear()
+        allowShortcuts()
+        shadowOf(app.getSystemService(LauncherApps::class.java)).addShortcutConfigActivity(Process.myUserHandle(), maker())
+        ActivityScenario.launch(MainActivity::class.java).use { s ->
+            start()
+            rule.onNodeWithText("Mapas").performTouchInput { longClick() }
+            rule.onNodeWithText("Añadir").performClick()
+            rule.onNodeWithText("Un widget de otra app").performClick()
+            rule.waitUntil(5_000) { shadowOf(Looper.getMainLooper()).idle(); rule.onAllNodesWithText("Reconocer canción").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Acceso directo de Google").assertIsDisplayed()
+            shot("56-creadores")
+            rule.onNodeWithText("Reconocer canción").performClick()
+            rule.waitForIdle()
+            s.onActivity { assertNotNull(shadowOf(it).lastIntentSenderRequest) }
+
+            // Lo que devuelve Google. Si no trae un acceso directo, no se añade nada.
+            val before = app.store.layout
+            s.onActivity { it.addMade(Intent()); it.addMade(null) }
+            assertEquals(before, app.store.layout)
+            s.onActivity { it.addMade(pinRequest(web("canciones", "Reconocer canción"))) }
+            val key = pinKey(app.packageName, "canciones")
+            assertTrue(app.store.layout!!.onHome(key))
+            rule.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); key in app.store.byKey }
+            assertTrue(app.store.layout!!.onHome(key))
+        }
+    }
+
+    @Test @Config(shadows = [FakeShortcuts::class]) fun cancelledOrFalseShortcutsAddNothing() {
+        FakeShortcuts.pinned.clear()
+        ActivityScenario.launch(MainActivity::class.java).use { start() }
+        val before = app.store.layout
+        ActivityScenario.launch<PinActivity>(pinRequest(web("a", "Noticias"))).use {
+            rule.onNodeWithText("Noticias").assertIsDisplayed()
+            it.onActivity { a -> a.onBackPressedDispatcher.onBackPressed(); assertTrue(a.isFinishing) }
+        }
+        // Cualquier app puede abrir la pantalla sin una petición de Android.
+        ActivityScenario.launch<PinActivity>(Intent(app, PinActivity::class.java)).use { assertEquals(androidx.lifecycle.Lifecycle.State.DESTROYED, it.state) }
+        assertEquals(before, app.store.layout)
+        assertTrue(FakeShortcuts.pinned.isEmpty())
+    }
+
+    /** Los quitados se sueltan al arrancar, y los que Android ya no tiene se olvidan. */
+    @Test @Config(shadows = [FakeShortcuts::class]) fun shortcutsAreTidiedUp() {
+        FakeShortcuts.pinned.clear()
+        FakeShortcuts.pinned += listOf(web("puesto", "Puesto"), web("quitado", "Quitado"))
+        fun key(id: String) = pinKey(app.packageName, id)
+        File(app.filesDir, "layout.json").writeText(Layout(home = listOf(AppRow("r", listOf(key("puesto"), key("perdido"))))).toJson())
+        // Con el móvil sin desbloquear no se sabe cuáles hay: no se olvida ninguno.
+        shadowOf(app.getSystemService(LauncherApps::class.java)).setHasShortcutHostPermission(true)
+        val locked = Store(app)
+        val loading = Store::class.java.getDeclaredField("loading").apply { isAccessible = true }
+        rule.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); (loading.get(locked) as kotlinx.coroutines.Job).isCompleted }
+        assertEquals(2, (locked.layout!!.home.single() as AppRow).apps.size)
+        assertEquals(2, FakeShortcuts.pinned.size)
+
+        allowShortcuts()
+        val store = Store(app)
+        rule.waitUntil(20_000) { shadowOf(Looper.getMainLooper()).idle(); key("puesto") in store.byKey }
+        assertEquals(listOf(AppRow("r", listOf(key("puesto")))), store.layout!!.home)
+        assertEquals(listOf("puesto"), FakeShortcuts.pinned.map { it.id })
     }
 
     @Test fun layoutCopySavesAndComesBack() {
